@@ -6,7 +6,7 @@
 
 The camera rides just behind the driver’s right shoulder as the road winds through a spruce forest. At **24.4 seconds**, a puddle throws muddy water across the windscreen. The wiper clears a fan-shaped window through it.
 
-[**nano-code2video**](https://github.com/NVlabs/nanolize) builds the scene in Python and renders the same drive in Blender Cycles under rain, overcast skies and direct sun. Each version runs **40 seconds** in a single take with stereo sound and **960 frames at 3840 × 2160 and 24 fps**.
+We used **GPT-6.3 Astra** with the [**nano-code2video**](https://github.com/NVlabs/nanolize) harness to build the scene in Python. We rendered the same drive in Blender Cycles under rain, overcast skies and direct sun. Each version runs **40 seconds** in a single take with stereo sound and **960 frames at 3840 × 2160 and 24 fps**.
 
 [Quick start](#quick-start) · [Compare the opening](#the-first-20-seconds) · [Change the weather](#same-camera-three-kinds-of-weather) · [Explore the 3D scene](clay/README.md)
 
@@ -41,7 +41,7 @@ The Rainy film opens with a reconstruction of [OpenAI’s Voyager rally demo](ht
 
 <table>
   <tr>
-    <th align="center" width="50%">nano-code2video · Rainy</th>
+    <th align="center" width="50%">GPT-6.3 Astra + nano-code2video · Rainy</th>
     <th align="center" width="50%">GPT-Ada · OpenAI reference</th>
   </tr>
   <tr>
