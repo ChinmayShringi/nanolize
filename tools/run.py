@@ -1,4 +1,4 @@
-"""Portable entry points for Apollo 11."""
+"""Portable entry points for Apollo 11 (3m52 refined default, 7m documentary, and baseline)."""
 import argparse
 import json
 import os
@@ -16,34 +16,66 @@ SHOTS = json.loads((REF / 'shots.json').read_text())
 EDIT = json.loads((REF / 'edit.json').read_text())
 BATCHES = json.loads((REF / 'sessions.json').read_text())
 CAP = json.loads((ROOT / 'captions/index.json').read_text())
+
+sys.path.insert(0, str(ROOT / 'refine'))
+from aliases import ALIASES  # noqa: E402
+
+BASE_UNCHANGED = {
+    'LA.S2', 'E.S1', 'E.S2', 'E.S3', 'E.S4',
+    'H.S1', 'H.S2', 'H.S3', 'I.S4', 'J.S5', 'T.S1',
+}
 ALL = ['4k', '1080']
-STEPS = ['check', 'volumes', 'inputs', 'fetch', 'prepare', 'build', 'lock', 'verify', 'preview',
-         'render', 'repaint', 'post', 'sound', 'film', 'recut', 'verify-seq', 'verify-sound', 'verify-film', 'all']
+STEPS = [
+    'check', 'volumes', 'inputs', 'fetch', 'fetch-radio', 'prepare', 'build', 'lock',
+    'bake', 'verify', 'preview', 'render', 'repaint', 'post', 'sound', 'subs', 'film',
+    'recut', 'verify-seq', 'verify-sound', 'verify-film', 'documentary', 'all',
+]
+CUT_CHOICES = ['3m52', '7m', 'documentary', 'baseline']
+ALL_SHOTS = sorted(set(SHOTS) | set(ALIASES))
+
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('step', choices=STEPS, nargs='?', default='all')
-p.add_argument('--shot', choices=SHOTS, help='limit a scene step to one shot')
-p.add_argument('--out', type=Path, default=ROOT / 'out', help='work directory')
-p.add_argument('--from-dir', type=Path, help='offline input folder with assets/ inside')
-p.add_argument('--sequence', type=Path, help='already captioned PNG sequence for recut or verify-seq')
+p.add_argument('--cut', choices=CUT_CHOICES, default='3m52',
+               help='Edition to build: 3m52 (refined default), 7m / documentary (85-cut archive cut), or baseline')
+p.add_argument('--shot', choices=ALL_SHOTS, help='Limit a scene step to one shot')
+p.add_argument('--out', type=Path, default=ROOT / 'out', help='Work directory')
+p.add_argument('--plates', type=Path, nargs='*',
+               help='Refined plate root(s) for 3m52 or 7m film assembly (default: <out>/refine/plates)')
+p.add_argument('--from-dir', type=Path, help='Offline input folder with assets/ inside')
+p.add_argument('--sequence', type=Path, help='Already captioned PNG sequence for recut or verify-seq')
 audio_mode = p.add_mutually_exclusive_group()
-audio_mode.add_argument('--no-music', action='store_true', help='use the public effects and ambience mix (default)')
-audio_mode.add_argument('--with-music', action='store_true', help='use a separately licensed local production score')
-p.add_argument('--variant', choices=ALL + ['1080_no_music'], help='encode a single master')
-p.add_argument('--force', action='store_true', help='replace completed renders')
-p.add_argument('--threads', type=int, default=12, help='render threads (scene assembly uses the original 8)')
+audio_mode.add_argument('--no-music', action='store_true', help='Use the public effects and ambience mix (default)')
+audio_mode.add_argument('--with-music', action='store_true',
+                        help='Use a separately licensed local production score (baseline or 3m52 only)')
+p.add_argument('--score', type=Path, help='Path to separately licensed score MP3 for 3m52 --with-music')
+p.add_argument('--variant', choices=ALL + ['1080_no_music'], help='Encode a single baseline master')
+p.add_argument('--force', action='store_true', help='Replace completed bakes/renders')
+p.add_argument('--threads', type=int, default=12, help='Render threads (scene assembly uses the original 8)')
 args = p.parse_args()
+
 OUT = args.out.resolve()
 STEP = args.step
-if args.shot and STEP not in ('build', 'lock', 'verify', 'preview', 'render', 'post', 'repaint'):
+CUT = '7m' if (args.cut == 'documentary' or STEP == 'documentary') else args.cut
+
+if args.shot and STEP not in ('build', 'lock', 'bake', 'verify', 'preview', 'render', 'post', 'repaint'):
     p.error('Use --shot with a scene step')
+if args.shot and CUT == 'baseline' and args.shot not in SHOTS:
+    p.error(f'Shot {args.shot!r} is only defined in the refined cuts (3m52 / 7m), not baseline')
 if args.sequence and STEP not in ('recut', 'verify-seq'):
     p.error('--sequence requires recut or verify-seq')
+if args.with_music and CUT == '7m':
+    p.error('The 7m documentary uses archival NASA radio and effects only (no music track).')
+if args.score and not args.with_music:
+    p.error('--score requires --with-music')
 if args.with_music and args.variant == '1080_no_music':
     p.error('1080_no_music cannot include a score')
-if args.with_music and STEP in ('sound', 'all') and not (ROOT / 'sound/music/score.mp3').is_file():
-    p.error('The original score is not included. Omit --with-music for the public soundtrack.')
+if args.with_music and STEP in ('sound', 'all'):
+    score_file = (args.score or (ROOT / 'sound/music/score.mp3')).resolve()
+    if not score_file.is_file():
+        p.error(f'Score file not found ({score_file}). Omit --with-music for the public soundtrack.')
 if args.from_dir and STEP != 'fetch':
     p.error('--from-dir requires fetch')
+
 keys = [args.shot] if args.shot else list(SHOTS)
 variants = [args.variant] if args.variant else ALL
 if not args.with_music:
@@ -60,19 +92,25 @@ def exe():
 
 def python(tool, *params):
     py = os.getenv('C2V_PYTHON') or exe().parent / '4.5/python/bin/python3.11'
-    subprocess.run([py, '-B', TOOLS / (tool + '.py'), *params], check=True)
+    subprocess.run([str(py), '-B', str(TOOLS / (tool + '.py')), *map(str, params)], check=True)
+
+
+def host_python(script, *params):
+    py = os.getenv('C2V_PYTHON') or sys.executable
+    subprocess.run([str(py), '-B', str(script), *map(str, params)], cwd=ROOT, check=True)
 
 
 def blender(tool, *params, scene=None, render=False):
     env = os.environ.copy()
     env['C2V_SETUP_ONLY'] = '0' if render else '1'
-    cmd = [exe(), '-b', '--factory-startup', '--disable-autoexec']
+    cmd = [str(exe()), '-b', '--factory-startup', '--disable-autoexec']
     if scene:
-        cmd.append(scene)
+        cmd.append(str(scene))
     # The two manual jobs originally ran with eight threads.
     manual = render and params[1] + '.' + params[3] in ('J.S4', 'T.S1')
-    cmd += ['-t', str(args.threads if render and not manual else 8), '--python-exit-code', '1', '-P', TOOLS / (tool + '.py'), '--']
-    subprocess.run(cmd + list(params), check=True, env=env)
+    cmd += ['-t', str(args.threads if render and not manual else 8), '--python-exit-code', '1',
+            '-P', str(TOOLS / (tool + '.py')), '--']
+    subprocess.run(cmd + [str(x) for x in params], check=True, env=env)
 
 
 def check():
@@ -82,7 +120,7 @@ def check():
         if inputs.digest(ROOT / f) != h:
             raise SystemExit('Source checksum mismatch for ' + f)
     print(len(sums), 'tracked files verified against SHA256SUMS')
-    subprocess.run([sys.executable, '-B', TOOLS / 'validate.py'], check=True)
+    subprocess.run([sys.executable, '-B', str(TOOLS / 'validate.py')], check=True)
 
 
 def prepare():
@@ -113,8 +151,8 @@ def verify(k):
     path = saved(k)
     report = path.parent / 'rebuilt.json'
     blender('inspect_blend', report, scene=path)
-    code = subprocess.run([sys.executable, '-B', TOOLS / 'compare_blend.py',
-                           REF / 'blends' / (k + '.json'), report]).returncode
+    code = subprocess.run([sys.executable, '-B', str(TOOLS / 'compare_blend.py'),
+                           str(REF / 'blends' / (k + '.json')), str(report)]).returncode
     return code == 0
 
 
@@ -139,8 +177,9 @@ def post(k):
         python('captions', 'print', OUT, k, *CAP[k].keys())
 
 
-def sound():
-    python('audio', OUT / 'audio', *(['--with-music'] if args.with_music else []))
+def sound(with_music=None):
+    wm = args.with_music if with_music is None else with_music
+    python('audio', OUT / 'audio', *(['--with-music'] if wm else []))
 
 
 def verify_sound():
@@ -158,6 +197,184 @@ def verify_sound():
     print(len(expected), 'audio hashes match')
 
 
+def plate_roots():
+    if args.plates:
+        return [str(x.resolve()) for x in args.plates]
+    return [str(OUT / 'refine/plates')]
+
+
+def run_render_local(cut_name, bake_only=False, preview=False):
+    cmd = [
+        '--cut', cut_name,
+        '--base', str(OUT),
+        '--out', str(OUT / 'refine'),
+        '--blender', str(exe()),
+        '--threads', str(args.threads),
+    ]
+    if args.shot:
+        cmd += ['--shot', args.shot]
+    if bake_only:
+        cmd.append('--bake-only')
+    if preview:
+        cmd.append('--preview')
+    if args.force:
+        cmd.append('--force')
+    host_python(ROOT / 'refine/render_local.py', *cmd)
+
+
+def fetch_radio():
+    host_python(ROOT / 'refine/radio.py', '--fetch', '--out', OUT / 'refine/radio')
+
+
+def export_doc_edl_and_subs():
+    edit_dir = OUT / 'refine/edit'
+    sub_dir = OUT / 'refine/subtitles'
+    edit_dir.mkdir(parents=True, exist_ok=True)
+    sub_dir.mkdir(parents=True, exist_ok=True)
+    code = (
+        'import sys; from pathlib import Path; '
+        f'sys.path.insert(0, {str(ROOT / "refine")!r}); '
+        'import edit, subs; '
+        f'ed = Path({str(edit_dir)!r}); sd = Path({str(sub_dir)!r}); '
+        'edit.baseline().save(ed / "original.csv"); '
+        'all_cuts = edit.cuts(); '
+        '[f.save(ed / f"{n}.csv") for n, f in all_cuts.items()]; '
+        '[subs.export(n, f, sd) for n, f in all_cuts.items()]'
+    )
+    py = os.getenv('C2V_PYTHON') or sys.executable
+    subprocess.run([str(py), '-B', '-c', code], cwd=ROOT, check=True)
+
+
+def sound_3m52():
+    sound(with_music=False)
+    cmd = [
+        '--ambience', OUT / 'audio/ambience.wav',
+        '--lb-stem', OUT / 'audio/stems/LB/ambience.wav',
+        '--out', OUT / 'refine/3m52',
+    ]
+    if args.with_music:
+        cmd.append('--with-music')
+        if args.score:
+            cmd += ['--score', args.score.resolve()]
+    host_python(ROOT / 'cuts/3m52/build_audio.py', *cmd)
+
+
+def film_3m52():
+    out_dir = OUT / 'refine/3m52'
+    edl = out_dir / 'orig352.csv'
+    layers = out_dir / 'layers'
+    host_python(ROOT / 'cuts/3m52/generate_edl.py', '--out', edl)
+    host_python(ROOT / 'cuts/3m52/prepare_layers.py', '--captions', ROOT / 'captions', '--out', layers)
+    cmd = [
+        'all',
+        '--edl', edl,
+        '--base', OUT,
+        '--plates', *plate_roots(),
+        '--cap-index', ROOT / 'captions/index.json',
+        '--layers', layers,
+        '--out', out_dir,
+    ]
+    if args.with_music:
+        cmd.append('--with-music')
+    host_python(ROOT / 'cuts/3m52/build_film.py', *cmd)
+
+
+def sound_7m():
+    sound(with_music=False)
+    fetch_radio()
+    host_python(
+        ROOT / 'refine/mix.py',
+        OUT / 'refine/radio',
+        '--stem', OUT / 'audio/ambience.wav',
+        '--stems', OUT / 'audio/stems',
+        '--out', OUT / 'refine/audio',
+        '--cache', OUT / 'refine/cache/radio',
+        '--only', 'apollo11',
+    )
+
+
+def film_7m():
+    export_doc_edl_and_subs()
+    host_python(
+        ROOT / 'cuts/7m/build_film.py',
+        'all',
+        '--cut', 'apollo11',
+        '--edl', OUT / 'refine/edit/apollo11.csv',
+        '--audio', OUT / 'refine/audio',
+        '--subs', OUT / 'refine/subtitles',
+        '--fonts', ROOT / 'refine/fonts',
+        '--base', OUT,
+        '--plates', *plate_roots(),
+        '--out', OUT / 'refine/film/apollo11',
+    )
+
+
+def run_refined(cut_name, step):
+    base_keys = [ALIASES.get(args.shot, args.shot)] if args.shot else list(SHOTS)
+    unchanged_keys = [k for k in (base_keys if args.shot else sorted(BASE_UNCHANGED)) if k in BASE_UNCHANGED]
+
+    if step == 'bake':
+        run_render_local(cut_name, bake_only=True)
+        return
+    if step == 'sound':
+        (sound_3m52 if cut_name == '3m52' else sound_7m)()
+        return
+    if step == 'subs':
+        if cut_name != '7m':
+            raise SystemExit('Step "subs" applies to --cut 7m (documentary).')
+        export_doc_edl_and_subs()
+        return
+    if step == 'film':
+        (film_3m52 if cut_name == '3m52' else film_7m)()
+        return
+    if step in ('build', 'lock', 'verify', 'post'):
+        if step == 'build':
+            prepare()
+        differences = []
+        for k in base_keys:
+            print(step, k, flush=True)
+            if step == 'build':
+                build(k)
+            elif step == 'lock':
+                lock(k)
+            elif step == 'verify' and not verify(k):
+                differences.append(k)
+            elif step == 'post':
+                post(k)
+        if differences:
+            raise SystemExit('Scene descriptions differ for ' + ', '.join(differences) + '. See VERIFIED.md.')
+        return
+    if step in ('render', 'preview'):
+        if step == 'preview':
+            prepare()
+            for k in base_keys:
+                build(k)
+                lock(k)
+        for k in unchanged_keys:
+            if not args.shot or args.shot == k:
+                render(k, preview=(step == 'preview'))
+        if not args.shot or args.shot not in BASE_UNCHANGED:
+            run_render_local(cut_name, preview=(step == 'preview'))
+        return
+
+    # Full end-to-end build ('all' or 'documentary')
+    prepare()
+    for k in base_keys:
+        print('build+lock', k, flush=True)
+        build(k)
+        lock(k)
+    for k in unchanged_keys:
+        print('render-base', k, flush=True)
+        render(k, preview=False)
+    run_render_local(cut_name, preview=False)
+    if cut_name == '3m52':
+        sound_3m52()
+        film_3m52()
+    else:
+        sound_7m()
+        film_7m()
+
+
 def main():
     if STEP == 'check':
         check()
@@ -173,10 +390,10 @@ def main():
         inputs.verify()
     elif STEP == 'fetch':
         inputs.fetch(args.from_dir)
+    elif STEP == 'fetch-radio':
+        fetch_radio()
     elif STEP == 'prepare':
         prepare()
-    elif STEP == 'sound':
-        sound()
     elif STEP == 'verify-sound':
         verify_sound()
     elif STEP == 'verify-film':
@@ -196,14 +413,20 @@ def main():
             if inputs.digest(seq / f'{i:06d}.png') != h:
                 raise SystemExit(f'Original picture differs at frame {i}')
         print(i, 'original picture hashes match')
-    elif STEP in ('film', 'recut'):
-        if STEP == 'recut' and not args.sequence:
+    elif STEP == 'recut':
+        if not args.sequence:
             p.error('Supply --sequence with the original printed pictures')
-        python('assemble', OUT, args.sequence.resolve() if args.sequence else '-', *variants)
+        python('assemble', OUT, args.sequence.resolve(), *variants)
     elif STEP == 'repaint':
         for k in keys:
             if k in CAP:
                 python('captions', 'repaint', OUT / 'repaint', k)
+    elif CUT in ('3m52', '7m'):
+        run_refined(CUT, 'all' if STEP == 'documentary' else STEP)
+    elif STEP == 'sound':
+        sound()
+    elif STEP == 'film':
+        python('assemble', OUT, '-', *variants)
     else:
         if STEP in ('build', 'preview', 'all'):
             prepare()

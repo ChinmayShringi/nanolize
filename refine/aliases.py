@@ -1,0 +1,25 @@
+"""Mapping from refined shot keys to their base scene build keys."""
+
+ALIASES = {
+    'D.Parking': 'D.S1',
+    'D.Ignition': 'D.S1',
+    'D.Dawn': 'D.S1',
+    **dict.fromkeys(('D.Cover', 'D.Port', 'D.Stage', 'D.Aft'), 'D.S1'),
+    'D.Arm': 'D.S2',
+    'D.Turn': 'D.S3',
+    'D.Extract': 'D.S6',
+    'I.DAC': 'I.S6',
+    'I.West': 'I.S6',
+    'I.Track': 'I.S6',
+    'I.Cross': 'I.S6',
+    'LC.Lift': 'LC.S4',
+    'F.Clear': 'F.S2',
+    'F.Inverted': 'F.S2',
+    'F.Goodbye': 'F.S4',
+    'F.Depart': 'F.S2',
+    'H.Card': 'H.S1',
+    'F.Window': 'F.S3',
+    'E.Brake': 'E.S4',
+    'J.Probe': 'J.S6',
+    'J.Bell': 'J.S6',
+}

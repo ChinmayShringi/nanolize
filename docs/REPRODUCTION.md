@@ -86,3 +86,13 @@ The original score is excluded. The optional production edit in [audio.py](../to
 ## README pictures
 
 The cover is frame 2,943 of the final 4K master. The twelve-frame overview is in edit order. To extract both without local metadata, run `python3 tools/stills.py out/film/film_4k_no_music.mp4 out/stills`.
+
+## Refined dual-cut editions (`3m52` default & `7m` documentary)
+
+All V2 physics, spacecraft hardware, launch release, lunar topography, and descent/touchdown improvements live non-destructively under `refine/` so the baseline `scenes/`, `kit/`, `sound/`, `captions/`, and `reference/` packages remain immutable:
+
+1. **Isolated re-bake & portable local rendering:** `refine/rebuild.py` patches staged scene copies for shots whose geometry or trajectories changed (`J.*`, `F.*`, `D.*`, `G.S1`, `I.*`, `LB.*`, `LC.*`), and `refine/shot.py` applies per-shot revisions (`revise(key, scene)`) at render time. `refine/render_local.py` orchestrates local single-GPU (or `--cpu` / `--preview`) re-baking and resumable frame rendering for either `--cut 3m52` (`4,496` refined frames across `48` keys) or `--cut 7m` (`9,030` refined frames across `68` keys).
+2. **Default refined 3m52s cut (`cuts/3m52/`):** `generate_edl.py` locks the `5,578`-frame / `63`-cut EDL to all 21 original act and beat boundaries while enforcing strictly monotonic launch clocks; `prepare_layers.py` stages the 42 original caption layers (with exact 0.8-sigma `J.S6` blur); `build_audio.py` builds the public effects-only stereo track (with continuous `LB.S2`/`LB.S3` stem alignment, plus opt-in `--with-music` / `--score` for local licensed recordings); `build_film.py` performs single-generation 4K conform, RGB24 overlay compositing, libx264 CRF 16 encoding, and verification.
+3. **7-minute long documentary (`cuts/7m/`):** `refine/edit.py` defines the `10,120`-frame / `85`-cut `apollo11` theatrical documentary EDL (plus bonus reels `landing90` and `liftoff`); `refine/radio.py --fetch` downloads and SHA-256-verifies the 7 public NASA/AFJ/ALSJ speech MP3s; `refine/mix.py` produces the zero-BGM `-19.2 LUFS` stereo documentary mix (`apollo11.mix.flac`); `refine/subs.py` generates `apollo11.en.ass` (`613` events), `apollo11.en.srt`, and `apollo11.zh.srt`; `cuts/7m/build_film.py` executes single-generation 4K conform, zero-fallback `libass` hardsubbing using `refine/fonts/`, CRF 16 encoding, and verification (`refine/verify_av.py`).
+
+Detailed shot-by-shot engineering documentation (with NASA NTRS, AFJ, ALSJ, and PDS references) is recorded in [01-saturn.md](../refine/docs/01-saturn.md), [02-flight.md](../refine/docs/02-flight.md), [03-release.md](../refine/docs/03-release.md), and [04-eagle.md](../refine/docs/04-eagle.md).

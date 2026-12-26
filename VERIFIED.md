@@ -38,3 +38,11 @@ The original production tests encoded the full PNG sequence with FFmpeg 9.0.2 an
 | `film_1080_no_music.mp4` | SHA-256 of the complete 161,888,332-byte MP4 |
 
 The reference frames, Blender files, simulation caches and master files are excluded from Git. A fresh GPU render can differ from the original. Use the scene comparisons and image measurements above to assess those differences.
+
+## V2 dual-cut verification (`3m52` default & `7m` documentary)
+
+All V1 baseline verification checks above remain untouched and continue to pass via `./run_all.sh check` (`SHA256SUMS` + `tools/validate.py`). On top of that baseline, both refined 4K cuts were built end-to-end and verified:
+
+- **Refined 3m52s cut (`cuts/3m52/`, default):** Verified `5,578` frames (`232.416667 s`, `63` cuts: `4,496` refined frames across `48` keys + `1,082` base frames across `11` keys) with strictly monotonic launch clocks (`assert_monotonic_launch`), exact alignment on all 21 original act/beat boundaries, 4K RGB24 compositing of all 42 caption layers (including 0.8-sigma `J.S6` blur), exact TV-range BT.709 black endpoints (`YAVG = YMAX = 16.0` at frames `1`, `5318`, and `5578`), `+faststart` moov placement, zero softsubs, and continuous `LB` audio stem alignment.
+- **7-minute long documentary (`cuts/7m/`, `apollo11_4k.mp4`):** Verified `10,120` frames (`421.666667 s`, `85` cuts: `68` refined + `11` base shot keys), single-generation 4K libx264 High CRF 16 (`bt709` TV range, `+faststart`, exact TV-black endpoints `Y = 16`, `U = V = 128`), `613`-event burned-in 4K ASS subtitles using the 5 bundled SIL OFL 1.1 fonts in `refine/fonts/` with zero `libass` font fallbacks and zero softsub tracks, and `20,240,000`-sample 48 kHz stereo AAC (`"Archival radio + effects"`, zero BGM, `-19.2 LUFS`, `-1.6 dBTP`, `0`-sample A/V sync lag across all cuts, `0` clips/NaNs).
+- **Geometric & physics checks:** `refine/check_*.py` verify launch holddown release (`check_release.py`), protective hood clearances (`check_toggle.py`), tail service mast retraction (`check_mast.py`), F-1 outer-engine cant (`check_cant.py`), J-2/interstage separation (`check_j2.py`, `check_interstage.py`), SLA/LM clearance (`check_adapter.py`, `check_boost.py`), orbital rendezvous (`check_formation.py`, `check_navigation.py`), and landing radar sweep clearance (`check_radar.py`).
