@@ -34,7 +34,7 @@ import uuid
 from . import runtime_guard
 from .records import MAX_COMPARISON_BYTES, MAX_RECORD_BYTES, digest as _digest, read_json, write_json
 from .repair_policy import (CANDIDATE_NOT_BUILT, PREPARATION_LIMIT, TREE_DEPENDENT, differs_with_tree_alone,
-                            tree_dependent_streams, unstable_checks)
+                            fewer_tests, skipped_tests, tree_dependent_streams, unstable_checks)
 from .repository import blocking, collect_snapshot, is_private_state, is_skipped_dir, node_packages, setup_test
 
 SCHEMA_VERSION = 1
@@ -1651,7 +1651,7 @@ def compare_result(
         exec_cnt = current["cases"].get("executed")
         if type(exec_cnt) is int:
             cur_ran = exec_cnt
-    if type(prev_ran) is int and type(cur_ran) is int and cur_ran < prev_ran:
+    if fewer_tests({**previous, "tests_ran": prev_ran}, {**current, "tests_ran": cur_ran}):
         # Without case reports on the baseline: the runner or report says that it ran fewer tests than on the original.
         return "regressed", "baseline_cases_not_executed"
     if (
@@ -3577,6 +3577,9 @@ def _run_check(root: Path, check: dict) -> dict:
         ran = _tests_ran(result, allow_swift=swift_candidate, allow_terraform=tf_candidate)
         if ran is not None:
             result["tests_ran"] = ran
+            skipped = skipped_tests(result)
+            if skipped is not None:
+                result["tests_skipped"] = skipped
         if swift_candidate:
             def_par, grp_par, net_par = _swift_parallel_xctest_dispatched(result)
             if net_par > 0:

@@ -307,6 +307,37 @@ class DiscoveredCasesTests(unittest.TestCase):
             self.assertEqual(verification.compare_result(check, {**passed, "tests_ran": 4}, {**passed, "tests_ran": None, **current}),
                              ("passed", None), current)
 
+    def test_a_skipped_test_is_not_one_that_ran(self):
+        from nanolize import controller_memory, verification_bundle
+        from nanolize.repair_policy import skipped_tests
+        summary = "Ran 4 tests in 0.002s\n\n"
+        for output, expected in ((summary + "OK\n", 0), (summary + "OK (skipped=3)\n", 3),
+                                 (summary + "FAILED (failures=1, skipped=2, expected failures=1)\n", 2),
+                                 (summary + "\x1b[32mOK\x1b[0m (\x1b[33mskipped=1\x1b[0m)\n", 1),  # Python 3.14 in color
+                                 ((summary + "OK (skipped=1)\n").replace("\n", "\r\n"), 1),  # Windows line ends
+                                 ((summary + "OK (skipped=1)\n") * 2, 2), ("OK (skipped=1)\n", None)):
+            self.assertEqual(skipped_tests({"stderr": output}), expected, output)
+        check = {"name": "c", "compare": "exit"}
+
+        def run(ran, skipped):
+            return {"name": "c", "status": "passed", "exit_code": 0, "tests_ran": ran,
+                    **({} if skipped is None else {"tests_skipped": skipped})}
+        fewer = ("regressed", "baseline_cases_not_executed")
+        for before, after, expected in (((4, 0), (4, 1), fewer), ((4, 1), (4, 1), ("passed", None)),
+                                        ((4, 1), (4, 0), ("passed", None)),
+                                        ((4, 0), (5, 1), ("passed", None)),  # one test more, and that one is skipped
+                                        ((4, 1), (3, 0), fewer),  # the count alone still decides
+                                        # A class skipped as a whole and skipped subtests are not in the count.
+                                        ((0, 1), (0, 1), ("passed", None)), ((1, 1), (0, 1), fewer), ((1, 0), (1, 3), fewer),
+                                        ((2, 3), (2, 4), fewer),  # one test with three skipped subtests, and now the other too
+                                        # A baseline of an earlier version does not say how many were skipped.
+                                        ((4, None), (4, 1), ("passed", None))):
+            previous, = verification_bundle._result_fingerprints([run(*before)])  # what a bundle keeps is enough
+            self.assertEqual(verification.compare_result(check, previous, run(*after)), expected, (before, after))
+        seen = [controller_memory.compared_with("verification", {"checks": [{"name": "c", "baseline": run(4, skipped)}]})
+                for skipped in (0, 1)]
+        self.assertNotEqual(*seen)
+
     def test_the_author_is_told_which_of_its_objects_and_how_many_tests_never_a_test_name(self):
         from nanolize.repair_policy import classify_verification_failures
         plan = {"selection": {"kept": ["core"]}, "inventory": {"pkg/core.py": 10},
@@ -332,6 +363,10 @@ class DiscoveredCasesTests(unittest.TestCase):
         item = failed({"status": "passed", "exit_code": 0, "tests_ran": 935}, {"status": "passed", "exit_code": 0, "tests_ran": 771})
         self.assertEqual(item["cases_run"], {"original": 935, "candidate": 771})
         self.assertNotIn("docstring_examples", item)
+        for skipped, candidate in ((2, 2), (9, 0)):  # 9: skipped subtests, more than there are tests
+            item = failed({"status": "passed", "exit_code": 0, "tests_ran": 4, "tests_skipped": 0},
+                          {"status": "passed", "exit_code": 0, "tests_ran": 4, "tests_skipped": skipped})
+            self.assertEqual(item["cases_run"], {"original": 4, "candidate": candidate})
 
     def test_a_repair_is_told_to_copy_the_examples_from_the_file_it_is_lent(self):
         # The examples are text of the original, which the author's policy lets a docstring carry over
