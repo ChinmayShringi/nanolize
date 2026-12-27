@@ -106,7 +106,8 @@ MAX_DOTTED = 30
 _UNITTEST_HEADING = re.compile(r"(?:FAIL|ERROR): (?P<name>\S{1,300}) \((?P<dotted>[A-Za-z_]\w{0,99}(?:\.[A-Za-z_]\w{0,99}){0,%d})\)" % MAX_DOTTED)
 _UNITTEST_RULES = ("=" * 70, "-" * 70)  # before a heading, and after it and at the end of the list
 _TRACEBACK = "Traceback (most recent call last):"
-_UNITTEST_NOT_PASSED = re.compile(r"^(?:OK|FAILED) \((.*)\)\r?$", re.M)
+# The status under "Ran N tests in 0.1s" and an empty line; a line like it that the program printed is none.
+_UNITTEST_NOT_PASSED = re.compile(r"^Ran \d+ tests? in \d+(?:\.\d+)?s\s+(?:OK|FAILED) \((.*)\)\r?$", re.M)
 
 
 def behavior_repair_limit(config) -> int | None:
@@ -173,11 +174,16 @@ def fewer_tests(previous, current):
     before, now = previous.get("tests_ran"), current.get("tests_ran")
     if type(before) is not int or type(now) is not int:
         return None
+    lost = before - now
     skipped = previous.get("tests_skipped"), current.get("tests_skipped")
-    if now >= before and all(type(number) is int for number in skipped):
-        before, now = before - skipped[0], now - skipped[1]
-    # Skipped subtests, and a class skipped as a whole, can be more than the tests that were counted.
-    return (max(0, before), max(0, now)) if now < before else None
+    if all(type(number) is int for number in skipped):
+        lost += skipped[1] - skipped[0]
+        # Skipped subtests and a class skipped as a whole are skips, but not in "Ran N tests". So there can be as many
+        # skips as tests: N itself is then told for the original. And tests lost together with such a skip are not
+        # seen: the totals are those of a candidate that lost only skipped tests.
+        if before > skipped[0]:
+            before -= skipped[0]
+    return (before, max(0, min(now, before - lost))) if before and lost > 0 else None
 
 
 def _unittest_blocks(lines):
