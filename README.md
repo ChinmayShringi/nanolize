@@ -50,7 +50,7 @@
   </thead>
   <tbody>
     <tr>
-      <th scope="row" align="left">Apollo 11 (Extended)</th>
+      <th scope="row" align="left">Apollo 11 Extended</th>
       <td align="left"><a href="https://x.com/yukangchen_/status/2136895197141401695">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
       <td align="left">422s</td>
