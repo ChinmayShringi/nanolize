@@ -44,7 +44,7 @@
       <th scope="col" align="left">Length</th>
       <th scope="col" align="left">Agents</th>
       <th scope="col" align="left">Tokens<br>(M)</th>
-      <th scope="col" align="left">Model<br>cost</th>
+      <th scope="col" align="left">Model<br>cost (API)</th>
       <th scope="col" align="left">GPU<br>hours</th>
     </tr>
   </thead>
