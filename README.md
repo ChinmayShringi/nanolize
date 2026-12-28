@@ -50,6 +50,16 @@
   </thead>
   <tbody>
     <tr>
+      <th scope="row" align="left">Apollo 11 (Extended)</th>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2136895197141401695">X</a></td>
+      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
+      <td align="left">422s</td>
+      <td align="left">—</td>
+      <td align="left">—</td>
+      <td align="left">+$925<br>(extension only)</td>
+      <td align="left">—</td>
+    </tr>
+    <tr>
       <th scope="row" align="left">Apollo 11 (<a href="https://nanolize.github.io/nano-apollo-11/">Blog</a>)</th>
       <td align="left"><a href="https://x.com/yukangchen_/status/2135771460216168536">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
