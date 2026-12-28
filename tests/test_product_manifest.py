@@ -8,12 +8,15 @@ sample project."""
 from __future__ import annotations
 
 import copy
+from contextlib import redirect_stdout
+import io
 import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from nanolize import product_manifest, product_trace
 from nanolize.capabilities import plan_capabilities
@@ -422,6 +425,38 @@ class SplitTests(unittest.TestCase):
         self.assertEqual((units["unit-app-ring"]["depends_on"], units["unit-app-loop"]["depends_on"]), ([], []))  # a ring
         without = by_id(product_manifest.units(None, sorted(files), tokens, limit=7000))
         self.assertEqual({name: unit["depends_on"] for name, unit in without.items() if unit["depends_on"]}, {})
+
+
+class ProductDoctorTests(unittest.TestCase):
+    @patch.dict(os.environ, {"NANOLIZE_CHECK_EXECUTOR": "local"})
+    def test_doctor_uses_the_render_contract_without_running_it(self):
+        from nanolize import cli
+        from nanolize.doctor import task_doctor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve() / "film"
+            product_sample.project(root)
+            product = json.loads(product_sample.PRODUCT.read_text(encoding="utf-8"))
+            manifest = product_manifest.manifest(root, product)
+            source, runner = root.parent / "manifest.json", root.parent / "runner.json"
+            source.write_text(json.dumps(manifest), encoding="utf-8")
+            runner.write_text(json.dumps([os.sys.executable]), encoding="utf-8")
+            for tool in (None, "/example/strace"):
+                with self.subTest(tool=tool), patch.object(product_trace, "strace_path", return_value=tool), \
+                     patch.object(product_trace, "usable", side_effect=AssertionError("ran a trace probe")):
+                    printed = io.StringIO()
+                    with redirect_stdout(printed):
+                        status = cli.main(["doctor", str(root), "--capabilities", str(source),
+                                           "--runner", str(runner), "--json"])
+                    report = json.loads(printed.getvalue())
+                    self.assertEqual((status, report["status"]), (0, "ready_for_authorized_execution"))
+                    self.assertEqual(report["executed_commands"], [])
+                    item = next(row for row in report["items"] if row["id"] == "product_commands")
+                    self.assertEqual(item["detail"], {"commands": len(product["commands"]), "strace_found": bool(tool)})
+                    self.assertEqual("all Git-tracked files" in item["action"], not tool)
+            blocked = task_doctor(root, manifest=manifest, runner_argv=[os.sys.executable],
+                                  requirements={"files": ["missing.dat"]})
+            self.assertEqual(blocked["status"], "blocked")
 
 
 class TreeTests(unittest.TestCase):
