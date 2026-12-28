@@ -55,9 +55,9 @@
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
       <td align="left">422s</td>
       <td align="left">—</td>
-      <td align="left">—</td>
-      <td align="left">+$925<br>(extension only)</td>
-      <td align="left">—</td>
+      <td align="left">25,501</td>
+      <td align="left">$15,585.39</td>
+      <td align="left">790.43</td>
     </tr>
     <tr>
       <th scope="row" align="left">Apollo 11 (<a href="https://nanolize.github.io/nano-apollo-11/">Blog</a>)</th>
