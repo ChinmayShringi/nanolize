@@ -667,7 +667,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `author/feedback.json[a report that is not trusted]` | 2646 | `b979a1816c8b` |
 | `author/feedback.json[a candidate defect in a file of a compiled language]` | 3311 | `12a396c3ee76` |
 | `author/feedback.json[a candidate that was not built]` | 8821 | `69d5e4da2f0f` |
-| `author/selfcheck.py` | 44012 | `e751203fc127` |
+| `author/selfcheck.py` | 45795 | `e40be0e90307` |
 | `author/selfcheck.py for Node source` | 8375 | `e358c00d470d` |
 
 ### Entries of the catalog no view shows
@@ -1017,7 +1017,7 @@ knowledge.py build_knowledge (20 characters, b277408898df, also read by controll
 
 ````text
 author_selfcheck.py UNDELIVERED (3329 characters, f72d12a32a1b): # The directories from which the save takes no file, by the names and the rule it reads them with. …
-author_selfcheck.py SCRIPT (40696 characters, 6429687a48de): """Check these drafts without running a test: python .nanolize-rewrite/selfcheck.py [--static] 1. …
+author_selfcheck.py SCRIPT (42479 characters, a141e278f262): """Check these drafts without running a test: python .nanolize-rewrite/selfcheck.py [--static] 1. …
 author_selfcheck.py SCRIPT_NODE (5059 characters, 16be8f43e9be): """Check these drafts' types without running a test: python .nanolize-rewrite/selfcheck.py Where this workspace holds a tsconfig.json at its top, an installed TypeScript (node_modules/typescript) and…
 ````
 
