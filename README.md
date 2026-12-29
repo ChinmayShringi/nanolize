@@ -70,6 +70,16 @@
       <td align="left">500.43</td>
     </tr>
     <tr>
+      <th scope="row" align="left">Concorde Chases the Sun (<a href="https://nanolize.github.io/concorde/">Blog</a>)</th>
+      <td align="left"><a href="https://nanolize.github.io/concorde/assets/film.mp4">MP4</a></td>
+      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-concorde">Code</a></td>
+      <td align="left">199s</td>
+      <td align="left">9,799</td>
+      <td align="left">18,566</td>
+      <td align="left">$12,890.68</td>
+      <td align="left">494.32</td>
+    </tr>
+    <tr>
       <th scope="row" align="left">The Rooftop Pear Tree</th>
       <td align="left"><a href="https://x.com/yukangchen_/status/2137594486599700972">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-pear-tree">Code</a></td>
@@ -158,16 +168,6 @@
       <td align="left">548</td>
       <td align="left">$358.44</td>
       <td align="left">25.08</td>
-    </tr>
-    <tr>
-      <th scope="row" align="left">Concorde Chases the Sun (<a href="https://nanolize.github.io/concorde/">Blog</a>)</th>
-      <td align="left"><a href="https://nanolize.github.io/concorde/assets/film.mp4">MP4</a></td>
-      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-concorde">Code</a></td>
-      <td align="left">199s</td>
-      <td align="left">9,799</td>
-      <td align="left">18,566</td>
-      <td align="left">$12,890.68</td>
-      <td align="left">494.32</td>
     </tr>
   </tbody>
 </table>
