@@ -71,7 +71,7 @@
     </tr>
     <tr>
       <th scope="row" align="left">Concorde Chases the Sun (<a href="https://nanolize.github.io/concorde/">Blog</a>)</th>
-      <td align="left"><a href="https://nanolize.github.io/concorde/assets/film.mp4">MP4</a></td>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2137960652350337153">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-concorde">Code</a></td>
       <td align="left">199s</td>
       <td align="left">9,799</td>
