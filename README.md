@@ -164,10 +164,10 @@
       <td align="left"><a href="https://nanolize.github.io/concorde/assets/film.mp4">MP4</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-concorde">Code</a></td>
       <td align="left">199s</td>
-      <td align="left">—</td>
-      <td align="left">—</td>
-      <td align="left">—</td>
-      <td align="left">—</td>
+      <td align="left">9,799</td>
+      <td align="left">18,566</td>
+      <td align="left">$12,890.68</td>
+      <td align="left">494.32</td>
     </tr>
   </tbody>
 </table>
