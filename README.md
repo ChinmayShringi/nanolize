@@ -310,6 +310,7 @@ mkdir -p ~/.local/bin && ln -sf ~/.local/share/nanolize/venv/bin/nanolize ~/.loc
 | [Docs Home](https://nvlabs.github.io/nanolize/doc) | Full documentation, concepts, verification model, FAQ, and other agents (e.g. `pi`) |
 | [Options & CLI](https://nvlabs.github.io/nanolize/doc/reference/options/) | Run flags (`scope`, `parallel`, `pair`, `carry`, `untested`, `performance`) and CLI reference |
 | [Guides](https://nvlabs.github.io/nanolize/doc/guides/run-page/) | Live run page, unattended runs, keeping code unchanged, and Slurm clusters |
+| [Frontend Page Example](https://nanolize.github.io/nanolize-frontend-page/tmp-project-page/) | Use the replay as a dry run to explore the capability tree, timeline, and verification results |
 | [nano code2video harness](nano-code2video/harness/docs/QUICKSTART.md) | Configure a cluster, run a smoke test and estimate the cost of a first scene |
 | [Product Mode (Code2Video)](docs/product-mode.md) | Video-verified rewrites (`product=video`), visual/exact acceptance, and trace-based need sets |
 
