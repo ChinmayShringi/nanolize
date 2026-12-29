@@ -159,6 +159,16 @@
       <td align="left">$358.44</td>
       <td align="left">25.08</td>
     </tr>
+    <tr>
+      <th scope="row" align="left">Concorde Chases the Sun (<a href="https://nanolize.github.io/concorde/">Blog</a>)</th>
+      <td align="left"><a href="https://nanolize.github.io/concorde/assets/film.mp4">MP4</a></td>
+      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-concorde">Code</a></td>
+      <td align="left">199s</td>
+      <td align="left">—</td>
+      <td align="left">—</td>
+      <td align="left">—</td>
+      <td align="left">—</td>
+    </tr>
   </tbody>
 </table>
 
