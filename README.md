@@ -71,7 +71,7 @@
     </tr>
     <tr>
       <th scope="row" align="left">The Rooftop Pear Tree</th>
-      <td align="left">—</td>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2137594486599700972">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-pear-tree">Code</a></td>
       <td align="left">30s</td>
       <td align="left">4,681</td>
@@ -81,7 +81,7 @@
     </tr>
     <tr>
       <th scope="row" align="left">Robot Badminton</th>
-      <td align="left">—</td>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2137594486599700972">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-robot-badminton">Code</a></td>
       <td align="left">30s</td>
       <td align="left">3,261</td>
@@ -101,7 +101,7 @@
     </tr>
     <tr>
       <th scope="row" align="left">Flight over the Pyramids</th>
-      <td align="left">—</td>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2137594486599700972">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-pyramids">Code</a></td>
       <td align="left">29s</td>
       <td align="left">821</td>
