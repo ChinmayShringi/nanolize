@@ -444,6 +444,29 @@ def remapped():
         return False
 
 
+def type_checking_truth(test):
+    """Runtime truth of ``test`` from ``TYPE_CHECKING == False`` alone, or ``None`` when unknown."""
+    if isinstance(test, ast.Name) and test.id == "TYPE_CHECKING":
+        return False
+    if (isinstance(test, ast.Attribute) and isinstance(test.value, ast.Name)
+            and test.attr == "TYPE_CHECKING"):
+        return False
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        inner = type_checking_truth(test.operand)
+        return None if inner is None else not inner
+    if isinstance(test, ast.BoolOp):
+        parts = [type_checking_truth(value) for value in test.values]
+        if isinstance(test.op, ast.And):
+            if False in parts:
+                return False
+            return True if all(item is True for item in parts) else None
+        if isinstance(test.op, ast.Or):
+            if True in parts:
+                return True
+            return False if all(item is False for item in parts) else None
+    return None
+
+
 def defined(tree):
     names, opened = set(), False
 
@@ -470,7 +493,10 @@ def defined(tree):
             elif isinstance(node, ast.Assign):
                 for item in node.targets:
                     target(item)
-            elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+            elif isinstance(node, ast.AnnAssign):
+                if node.value is not None:
+                    target(node.target)
+            elif isinstance(node, (ast.AugAssign, ast.NamedExpr)):
                 target(node.target)
             elif isinstance(node, getattr(ast, "TypeAlias", ())):
                 names.add(node.name.id)
@@ -490,6 +516,14 @@ def defined(tree):
                     if item.optional_vars is not None:
                         target(item.optional_vars)
                 visit(node.body)
+            elif isinstance(node, ast.If):
+                branch = type_checking_truth(node.test)
+                if branch is False:
+                    visit(node.orelse)
+                elif branch is True:
+                    visit(node.body)
+                else:
+                    visit(node.body + node.orelse)
             else:
                 for field in ("body", "orelse", "finalbody"):
                     body = getattr(node, field, None)
@@ -538,7 +572,15 @@ def declared(tree):
             elif isinstance(node, ast.ClassDef):
                 found.setdefault(prefix + node.name, None)
                 visit(node.body, prefix + node.name + ".")
-            elif isinstance(node, (ast.If, ast.Try)):
+            elif isinstance(node, ast.If):
+                branch = type_checking_truth(node.test)
+                if branch is False:
+                    visit(node.orelse, prefix)
+                elif branch is True:
+                    visit(node.body, prefix)
+                else:
+                    visit(node.body + node.orelse, prefix)
+            elif isinstance(node, ast.Try):
                 visit(getattr(node, "body", []) + getattr(node, "orelse", []), prefix)
                 if prefix:  # a class body: what its handlers and its finally bind is the class's too
                     visit([item for handler in getattr(node, "handlers", []) for item in handler.body]

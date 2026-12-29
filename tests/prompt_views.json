@@ -43,7 +43,7 @@
  "author/feedback.json[a report that is not trusted]": "b979a1816c8b60bd143873ea163e8544466cad34d22ff27dd5c6cd2bf62c9056",
  "author/feedback.json[a candidate defect in a file of a compiled language]": "12a396c3ee76c48888ea60b9e64e2e292eeb7c111045ac3d1df7e17ba4c3dd46",
  "author/feedback.json[a candidate that was not built]": "69d5e4da2f0f77084ee2823650b7b76a8e1bbac03059a857e5f92d13d5f9e955",
- "author/selfcheck.py": "e751203fc127477c167c5e98e629c7de3210e210877f29f13f728e18c742df17",
+ "author/selfcheck.py": "e40be0e903073ffdf90655e9e366f78b8f673fff67030dea7dcfd54be35e74ab",
  "author/selfcheck.py for Node source": "e358c00d470d49752d8ca1eb1224f87feff387961c9d307320245bd36bc36e47",
  "author/trial": "f34e5d4415274a9fe4e4711a5dd8720a2d477bc87eb16b51c0c7e6c21a31dc2c",
  "controller/prompt": "b0cc6ca38f55cb59753297dad46c77438e27dfe6a28b4a1cc2404a91926f327d",
