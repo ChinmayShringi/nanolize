@@ -22,6 +22,8 @@
  "author/contract.json": "abebbf5fe8aacd53e14e5b614d5d61549be28ec7b2e87dd286aced397c5087fa",
  "author/contract.json[checks that Jest or vitest runs]": "3bc3007304de23c6d41bc9e6acabac41acd683834ceec4ee861dcffb0836e274",
  "author/contract.json[checks that hold a designed file of a compiled language]": "6252576f0fadadb3adab5f476de7b716b23c49695556d21a734e61e214ca9d43",
+ "author/prompt[controller job, feedback, iteration 2 or later]": "782eb19f28d0dfd4afc422c98e2a107c9448ba5e0109628b58a1f1ff798742b4",
+ "author/contract.json[iteration 2 or later]": "cab94092bdb53546ecc9d57b1ca286cf76a4bb5dbaba3c3839f94b7092a1c5f6",
  "author/rewrite_policy": "9b54884ade941ea8216030fece97302092e5965225c368d7d2da2e8bbb06fe35",
  "author/knowledge/overview.md": "78bad729022ab9bcb259a0e660c4a4e383772421d208855a663f2d57523ef7f3",
  "author/reference.json": "ff8fefba744167cbdb32bca4818ee69c654502903488677a9437f59be2aa82fd",
