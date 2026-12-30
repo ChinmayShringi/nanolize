@@ -8743,7 +8743,8 @@ def _replan(config, worktree, manifest, like=None):
                              _carry_follows_selection=like is None or carry_follows_selection(like),
                              # And its cut: the scopes the job's authors wrote keep their files. A later plan
                              # states the rule and the limit of the plan in force, not this version's.
-                             _says_cut=True if like is None else like.get("scopes") or False)
+                             _says_cut=True if like is None else like.get("scopes") or False,
+                             _prior_iterations=None if like is None else like.get("prior_iterations", 0))
 
 
 TEMPLATE_FORM = ('{"test_template": {"argv": ["python", "-m", "pytest", "{test_file}", "--junitxml={junit_path}"], '

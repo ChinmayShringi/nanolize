@@ -53,6 +53,8 @@ READERS = {
         "stages:condition_zh": "people",
     },
     "author_selfcheck.py": {
+        # a part of both programs that author_selfcheck.py install writes for iteration 2 and later
+        "LINE_LENGTH_CHECK": "author program",
         # author_selfcheck.py install writes it as .nanolize-rewrite/selfcheck.py, which an author runs
         "SCRIPT": "author program",
         # author_selfcheck.py install writes it as .nanolize-rewrite/selfcheck.py of a Node selection, which an
@@ -60,6 +62,8 @@ READERS = {
         "SCRIPT_NODE": "author program",
         # a part of both programs that author_selfcheck.py install writes as .nanolize-rewrite/selfcheck.py
         "UNDELIVERED": "author program",
+        # author_selfcheck.py render_script inserts the iteration 2 line-length check into selfcheck.py
+        "render_script": "author program",
     },
     "benchmark_idioms.json": {
         "<file>:about": "code",  # the table's own description: performance_discovery.py _table does not read the key
